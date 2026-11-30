@@ -204,6 +204,8 @@ console.log(report.overallScore, report.overallGrade, report.totalErrors);
 
 ## CLI reference
 
+For a copy-pasteable pipeline gate, see the [GitLab CI recipe](docs/CI_RECIPES.md).
+
 | Command | What it does |
 | :--- | :--- |
 | `postflight check <file-or-dir>` | Lint drafts or whole campaign folders (`--targets`, `--format pretty\|json\|sarif\|markdown`, `--fix`, `--strict`, `--api`, `--sponsored`) |
