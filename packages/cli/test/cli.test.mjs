@@ -116,4 +116,32 @@ describe('@postflight/cli — Integration Tests', () => {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
   });
+
+  it('rejects a killswitch ledger whose history was edited', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'postflight-ks-tamper-'));
+    try {
+      const freeze = runCliProc([
+        'killswitch',
+        'freeze',
+        '--actor',
+        'ci-test',
+        '--reason',
+        'Original reason',
+        '--dir',
+        tmpDir,
+      ]);
+      assert.equal(freeze.code, 0);
+
+      const ledgerPath = path.join(tmpDir, '.postflight', 'killswitch.json');
+      const ledger = JSON.parse(fs.readFileSync(ledgerPath, 'utf8'));
+      ledger.auditLog[0].reason = 'Edited after the event';
+      fs.writeFileSync(ledgerPath, `${JSON.stringify(ledger, null, 2)}\n`, 'utf8');
+
+      const verify = runCliProc(['killswitch', 'verify', '--dir', tmpDir]);
+      assert.equal(verify.code, 1);
+      assert.match(verify.stdout, /Hash Chain Integrity:\s+BROKEN at seq #1/);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
 });
