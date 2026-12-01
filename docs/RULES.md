@@ -4,20 +4,20 @@
 > Every rule below is declared in [`packages/core/src/linter/rules.ts`](../packages/core/src/linter/rules.ts).
 > Edit the catalog there, then run `npm run docs:rules` to regenerate this page.
 
-All **77 rules** are fully deterministic: no network calls, no API keys, no LLM. The same input always produces the same diagnostics, which is what makes them safe to run in CI.
+All **78 rules** are fully deterministic: no network calls, no API keys, no LLM. The same input always produces the same diagnostics, which is what makes them safe to run in CI.
 
 | | Count |
 | :--- | ---: |
-| Total rules | **77** |
+| Total rules | **78** |
 | `error` (blocks `--strict` builds) | 35 |
-| `warning` | 37 |
+| `warning` | 38 |
 | `info` | 5 |
 | Categories | 8 |
 
 List them from the CLI at any time:
 
 ```bash
-postflight rules                      # all 77
+postflight rules                      # all 78
 postflight rules --category media     # one category
 ```
 
@@ -34,7 +34,7 @@ Severities shown here are defaults. Per-rule overrides go in `postflight.config.
 ## Contents
 
 1. [Platform Limits & Protocol Counting](#1-platform-limits--protocol-counting-limits) — `limits/*` (6 rules)
-2. [Mobile & Desktop Fold Physics](#2-mobile--desktop-fold-physics-fold) — `fold/*` (3 rules)
+2. [Mobile & Desktop Fold Physics](#2-mobile--desktop-fold-physics-fold) — `fold/*` (4 rules)
 3. [Algorithmic Reach Suppressors](#3-algorithmic-reach-suppressors-algorithm) — `algorithm/*` (10 rules)
 4. [Legal & Regulatory Compliance](#4-legal--regulatory-compliance-compliance) — `compliance/*` (4 rules)
 5. [WCAG 2.2 Accessibility & Social SEO](#5-wcag-22-accessibility--social-seo-accessibility) — `accessibility/*` (8 rules)
@@ -66,6 +66,7 @@ The `...more` cutoff decides whether anyone reads past your hook. These rules si
 | Rule ID | Severity | What It Catches |
 | :--- | :--- | :--- |
 | `fold/blank-line-starvation` | `warning` | **Mobile Fold Blank-Line Starvation** — Blank line inside the opening lines consumes a visible line slot before the mobile fold truncation. |
+| `fold/trailing-whitespace-before-fold` | `warning` | **Trailing Whitespace Before Mobile Fold** — Spaces or tabs at the end of an above-fold line consume presentation budget without adding visible content. |
 | `fold/weak-hook-truncation` | `warning` | **Weak Hook / Awkward Mobile Fold Truncation** — Mobile fold cuts off mid-word, shows an ultra-thin hook, or buries the call-to-action below the fold. |
 | `fold/reels-ultra-tight-fold` | `info` | **Instagram Reels Ultra-Tight Single-Line Fold** — Reels mobile HUD truncates captions after ~55 characters on line 1; front-load the core hook. |
 

@@ -94,6 +94,14 @@ export const RULE_CATALOG: readonly RuleDefinition[] = [
     specRef: 'PlatformSpec.folds.blankLinesCountAsLines',
   },
   {
+    id: 'fold/trailing-whitespace-before-fold',
+    category: 'fold',
+    defaultSeverity: 'warning',
+    title: 'Trailing Whitespace Before Mobile Fold',
+    summary: 'Spaces or tabs at the end of an above-fold line consume presentation budget without adding visible content.',
+    specRef: 'Mobile Fold Whitespace Hygiene',
+  },
+  {
     id: 'fold/weak-hook-truncation',
     category: 'fold',
     defaultSeverity: 'warning',
@@ -1019,6 +1027,26 @@ export function evaluatePlatformRules(
         penaltyPoints: 10,
       });
     }
+  }
+
+  const trailingWhitespaceInVisibleLine = folds.mobile.visibleText.match(/[ \t]+(?=\r?\n)/);
+  const trailingWhitespaceAtBoundary =
+    folds.mobile.hiddenText.startsWith('\n') ? folds.mobile.visibleText.match(/[ \t]+$/) : null;
+  const trailingWhitespaceBeforeFold =
+    trailingWhitespaceInVisibleLine?.[0] ?? trailingWhitespaceAtBoundary?.[0];
+  if (folds.mobile.truncated && trailingWhitespaceBeforeFold) {
+    diagnostics.push({
+      ruleId: 'fold/trailing-whitespace-before-fold',
+      platform,
+      category: 'fold',
+      severity: 'warning',
+      message: `${trailingWhitespaceBeforeFold.length} trailing whitespace character(s) appear on a line above the ${spec.shortName} mobile fold.`,
+      fixHint: 'Remove spaces and tabs immediately before line breaks in the opening copy.',
+      autoFixable: true,
+      evidence: `${trailingWhitespaceBeforeFold.length} trailing character(s)`,
+      specRef: 'Mobile Fold Whitespace Hygiene',
+      penaltyPoints: 5,
+    });
   }
 
   // 7. fold/weak-hook-truncation

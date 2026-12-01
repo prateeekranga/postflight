@@ -154,6 +154,23 @@ describe('@postflight/core — Fold Simulator & Linter Rules', () => {
     assert.equal(sarif.version, '2.1.0');
     assert.ok(Array.isArray(sarif.runs) && sarif.runs.length === 1);
   });
+
+  it('flags trailing whitespace on a line above the mobile fold', () => {
+    const dirty = lintForPlatform(
+      { text: `A focused launch hook   \n${'Useful release details. '.repeat(20)}` },
+      'linkedin',
+    );
+    assert.ok(dirty.diagnostics.some((d) => d.ruleId === 'fold/trailing-whitespace-before-fold'));
+
+    const clean = lintForPlatform(
+      { text: `A focused launch hook\n${'Useful release details. '.repeat(20)}` },
+      'linkedin',
+    );
+    assert.equal(
+      clean.diagnostics.some((d) => d.ruleId === 'fold/trailing-whitespace-before-fold'),
+      false,
+    );
+  });
 });
 
 describe('@postflight/core — Safe-Zone Collision Geometry', () => {
