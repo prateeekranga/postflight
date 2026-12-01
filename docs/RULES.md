@@ -4,20 +4,20 @@
 > Every rule below is declared in [`packages/core/src/linter/rules.ts`](../packages/core/src/linter/rules.ts).
 > Edit the catalog there, then run `npm run docs:rules` to regenerate this page.
 
-All **77 rules** are fully deterministic: no network calls, no API keys, no LLM. The same input always produces the same diagnostics, which is what makes them safe to run in CI.
+All **78 rules** are fully deterministic: no network calls, no API keys, no LLM. The same input always produces the same diagnostics, which is what makes them safe to run in CI.
 
 | | Count |
 | :--- | ---: |
-| Total rules | **77** |
+| Total rules | **78** |
 | `error` (blocks `--strict` builds) | 35 |
-| `warning` | 37 |
+| `warning` | 38 |
 | `info` | 5 |
 | Categories | 8 |
 
 List them from the CLI at any time:
 
 ```bash
-postflight rules                      # all 77
+postflight rules                      # all 78
 postflight rules --category media     # one category
 ```
 
@@ -35,7 +35,7 @@ Severities shown here are defaults. Per-rule overrides go in `postflight.config.
 
 1. [Platform Limits & Protocol Counting](#1-platform-limits--protocol-counting-limits) — `limits/*` (6 rules)
 2. [Mobile & Desktop Fold Physics](#2-mobile--desktop-fold-physics-fold) — `fold/*` (3 rules)
-3. [Algorithmic Reach Suppressors](#3-algorithmic-reach-suppressors-algorithm) — `algorithm/*` (10 rules)
+3. [Algorithmic Reach Suppressors](#3-algorithmic-reach-suppressors-algorithm) — `algorithm/*` (11 rules)
 4. [Legal & Regulatory Compliance](#4-legal--regulatory-compliance-compliance) — `compliance/*` (4 rules)
 5. [WCAG 2.2 Accessibility & Social SEO](#5-wcag-22-accessibility--social-seo-accessibility) — `accessibility/*` (8 rules)
 6. [Media, Carousels, Video Transcoding & Open Graph Cards](#6-media-carousels-video-transcoding--open-graph-cards-media) — `media/*` (41 rules)
@@ -82,6 +82,7 @@ Patterns that do not break publishing but quietly cost you distribution: outboun
 | `algorithm/external-link-suppression` | `warning` | **External Link Reach Suppression Risk** — Outbound links in main post copy risk dwell-time and feed-ranking suppression on LinkedIn, X, or Threads. |
 | `algorithm/hashtag-spam-threshold` | `warning` | **Hashtag Spam Threshold Exceeded** — Hashtag count exceeds recommended maximum and risks spam classification or reduced organic reach. |
 | `algorithm/linkedin-first-comment-bridge` | `warning` | **LinkedIn First-Comment Link Bridge Risk** — Instant outbound links in LinkedIn first comments are pattern-matched as engagement-bridge behavior. |
+| `algorithm/mixed-script-homoglyphs` | `warning` | **Mixed-Script Homoglyph Token** — A single word mixes Latin and Cyrillic letters, a common spoofing and spam-classifier signal. |
 | `algorithm/non-clickable-caption-url` | `warning` | **Non-Clickable Raw URL in Caption** — Platform does not hyperlink URLs inside captions; raw URLs render as dead text. |
 | `algorithm/public-url-shortener-risk` | `warning` | **Generic Shortener or Shut-Down Dynamic Link** — Uses a shut-down Firebase Dynamic Link (*.page.link / goo.gl) or generic URL shortener penalized by anti-spam classifiers. |
 | `algorithm/x-leading-mention-reply-trap` | `warning` | **X Leading @Mention Timeline Suppression Risk** — Posts/replies starting with @username at character 0 restrict visibility away from non-mutual followers timelines. |

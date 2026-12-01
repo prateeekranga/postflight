@@ -154,6 +154,17 @@ describe('@postflight/core — Fold Simulator & Linter Rules', () => {
     assert.equal(sarif.version, '2.1.0');
     assert.ok(Array.isArray(sarif.runs) && sarif.runs.length === 1);
   });
+
+  it('flags Latin and Cyrillic homoglyphs mixed inside one token', () => {
+    const spoofed = lintForPlatform({ text: 'Upgrаde your workflow today.' }, 'linkedin');
+    assert.ok(spoofed.diagnostics.some((d) => d.ruleId === 'algorithm/mixed-script-homoglyphs'));
+
+    const multilingual = lintForPlatform({ text: 'English and Русский remain separate words.' }, 'linkedin');
+    assert.equal(
+      multilingual.diagnostics.some((d) => d.ruleId === 'algorithm/mixed-script-homoglyphs'),
+      false,
+    );
+  });
 });
 
 describe('@postflight/core — Safe-Zone Collision Geometry', () => {

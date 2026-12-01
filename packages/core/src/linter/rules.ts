@@ -136,6 +136,14 @@ export const RULE_CATALOG: readonly RuleDefinition[] = [
     specRef: 'PlatformSpec.links.clickableInBody:false',
   },
   {
+    id: 'algorithm/mixed-script-homoglyphs',
+    category: 'algorithm',
+    defaultSeverity: 'warning',
+    title: 'Mixed-Script Homoglyph Token',
+    summary: 'A single word mixes Latin and Cyrillic letters, a common spoofing and spam-classifier signal.',
+    specRef: 'Unicode Security Mechanisms / Mixed-Script Detection',
+  },
+  {
     id: 'algorithm/hashtag-hard-cap',
     category: 'algorithm',
     defaultSeverity: 'error',
@@ -1671,6 +1679,24 @@ export function evaluatePlatformRules(
       evidence: placeholderMatch[0],
       specRef: 'Pre-Publish Release Hygiene Gate',
       penaltyPoints: 25,
+    });
+  }
+
+  const mixedScriptToken = Array.from(text.matchAll(/[\p{L}\p{M}]+/gu), (match) => match[0]).find(
+    (token) => /\p{Script=Latin}/u.test(token) && /\p{Script=Cyrillic}/u.test(token),
+  );
+  if (mixedScriptToken) {
+    diagnostics.push({
+      ruleId: 'algorithm/mixed-script-homoglyphs',
+      platform,
+      category: 'algorithm',
+      severity: 'warning',
+      message: `Mixed Latin and Cyrillic letters detected inside one token ("${mixedScriptToken}"), which resembles homoglyph spoofing.`,
+      fixHint: 'Retype the token using one writing system and verify visually similar characters such as Latin a/e/o and Cyrillic а/е/о.',
+      autoFixable: false,
+      evidence: mixedScriptToken,
+      specRef: 'Unicode Security Mechanisms / Mixed-Script Detection',
+      penaltyPoints: 12,
     });
   }
 
