@@ -136,6 +136,14 @@ export const RULE_CATALOG: readonly RuleDefinition[] = [
     specRef: 'PlatformSpec.links.clickableInBody:false',
   },
   {
+    id: 'algorithm/link-in-bio-placeholder',
+    category: 'algorithm',
+    defaultSeverity: 'warning',
+    title: 'Link-in-Bio Placeholder Without a URL',
+    summary: 'Copy promises a link in the profile bio, but the draft contains no destination URL to verify or publish.',
+    specRef: 'Pre-Publish Destination Verification',
+  },
+  {
     id: 'algorithm/hashtag-hard-cap',
     category: 'algorithm',
     defaultSeverity: 'error',
@@ -1671,6 +1679,26 @@ export function evaluatePlatformRules(
       evidence: placeholderMatch[0],
       specRef: 'Pre-Publish Release Hygiene Gate',
       penaltyPoints: 25,
+    });
+  }
+
+  const linkInBioSurface = [draft.title ?? '', text, draft.firstComment ?? ''].join('\n');
+  const promisesLinkInBio = /\blink\s+(?:is\s+)?in\s+(?:the\s+)?bio\b/i.test(linkInBioSurface);
+  const hasDraftUrl =
+    extractUrls(linkInBioSurface).length > 0 ||
+    Boolean(draft.openGraph?.url && extractUrls(draft.openGraph.url).length > 0);
+  if (promisesLinkInBio && !hasDraftUrl) {
+    diagnostics.push({
+      ruleId: 'algorithm/link-in-bio-placeholder',
+      platform,
+      category: 'algorithm',
+      severity: 'warning',
+      message: 'Copy says "link in bio", but the draft contains no URL to verify as the intended destination.',
+      fixHint: 'Add the destination URL to the draft metadata or replace the placeholder CTA with a verified destination.',
+      autoFixable: false,
+      evidence: 'link in bio',
+      specRef: 'Pre-Publish Destination Verification',
+      penaltyPoints: 8,
     });
   }
 

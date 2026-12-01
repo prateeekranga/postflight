@@ -154,6 +154,20 @@ describe('@postflight/core — Fold Simulator & Linter Rules', () => {
     assert.equal(sarif.version, '2.1.0');
     assert.ok(Array.isArray(sarif.runs) && sarif.runs.length === 1);
   });
+
+  it('flags link-in-bio copy when the draft has no destination URL', () => {
+    const missing = lintForPlatform({ text: 'Read the full guide — link in bio.' }, 'instagram-feed');
+    assert.ok(missing.diagnostics.some((d) => d.ruleId === 'algorithm/link-in-bio-placeholder'));
+
+    const verified = lintForPlatform(
+      { text: 'Read the full guide — link is in the bio.', openGraph: { url: 'https://example.com/guide' } },
+      'instagram-feed',
+    );
+    assert.equal(
+      verified.diagnostics.some((d) => d.ruleId === 'algorithm/link-in-bio-placeholder'),
+      false,
+    );
+  });
 });
 
 describe('@postflight/core — Safe-Zone Collision Geometry', () => {
