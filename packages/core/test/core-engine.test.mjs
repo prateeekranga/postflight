@@ -154,6 +154,20 @@ describe('@postflight/core — Fold Simulator & Linter Rules', () => {
     assert.equal(sarif.version, '2.1.0');
     assert.ok(Array.isArray(sarif.runs) && sarif.runs.length === 1);
   });
+
+  it('flags an emoji-only first visible line but accepts a text hook', () => {
+    const emojiOnly = lintForPlatform(
+      { text: '\n🚀✨🔥\nA practical release note follows.' },
+      'linkedin',
+    );
+    assert.ok(emojiOnly.diagnostics.some((d) => d.ruleId === 'algorithm/emoji-only-hook'));
+
+    const textHook = lintForPlatform(
+      { text: 'Shipping a faster workflow 🚀\nThe practical release note follows.' },
+      'linkedin',
+    );
+    assert.equal(textHook.diagnostics.some((d) => d.ruleId === 'algorithm/emoji-only-hook'), false);
+  });
 });
 
 describe('@postflight/core — Safe-Zone Collision Geometry', () => {

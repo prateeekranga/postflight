@@ -176,6 +176,14 @@ export const RULE_CATALOG: readonly RuleDefinition[] = [
     specRef: 'BrandGuardrails.flagAiSlop',
   },
   {
+    id: 'algorithm/emoji-only-hook',
+    category: 'algorithm',
+    defaultSeverity: 'warning',
+    title: 'Emoji-Only Opening Hook',
+    summary: 'The first visible line contains no letters or numbers, leaving search and feed classifiers without indexable hook text.',
+    specRef: 'Social Search Indexing / Opening Hook Semantics',
+  },
+  {
     id: 'algorithm/public-url-shortener-risk',
     category: 'algorithm',
     defaultSeverity: 'warning',
@@ -1248,6 +1256,25 @@ export function evaluatePlatformRules(
         penaltyPoints: 6,
       });
     }
+  }
+
+  const firstVisibleLine = text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .find((line) => line.length > 0);
+  if (firstVisibleLine && !/[\p{L}\p{N}]/u.test(firstVisibleLine)) {
+    diagnostics.push({
+      ruleId: 'algorithm/emoji-only-hook',
+      platform,
+      category: 'algorithm',
+      severity: 'warning',
+      message: 'The first visible line contains no indexable letters or numbers.',
+      fixHint: 'Add a concise text hook to the first visible line; keep decorative emoji after or beside it.',
+      autoFixable: false,
+      evidence: firstVisibleLine,
+      specRef: 'Social Search Indexing / Opening Hook Semantics',
+      penaltyPoints: 8,
+    });
   }
 
   // 17-19. FTC / ASA Sponsored Compliance Rules
