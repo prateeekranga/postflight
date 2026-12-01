@@ -145,6 +145,20 @@ describe('@postflight/core — Fold Simulator & Linter Rules', () => {
     assert.equal(fixed2.changed, false, 'Auto-fix should be idempotent');
   });
 
+  it('flags duplicate hashtags case-insensitively and ignores unique tags', () => {
+    const duplicate = lintForPlatform(
+      { text: 'A focused release note #DevTools #OpenSource #devtools' },
+      'linkedin',
+    );
+    assert.ok(duplicate.diagnostics.some((d) => d.ruleId === 'algorithm/duplicate-hashtags'));
+
+    const unique = lintForPlatform(
+      { text: 'A focused release note #DevTools #OpenSource #BuildInPublic' },
+      'linkedin',
+    );
+    assert.equal(unique.diagnostics.some((d) => d.ruleId === 'algorithm/duplicate-hashtags'), false);
+  });
+
   it('generates valid SARIF 2.1.0 output', () => {
     const report = runPreFlight({ text: 'Check https://example.com #a #b #c #d #e #f', isSponsored: true }, [
       'instagram-feed',

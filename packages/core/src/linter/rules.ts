@@ -160,6 +160,14 @@ export const RULE_CATALOG: readonly RuleDefinition[] = [
     specRef: 'Platform Discovery Best Practices',
   },
   {
+    id: 'algorithm/duplicate-hashtags',
+    category: 'algorithm',
+    defaultSeverity: 'warning',
+    title: 'Duplicate Hashtags',
+    summary: 'The same hashtag appears more than once after case folding, wasting limited tag slots without adding reach.',
+    specRef: 'Platform Hashtag Cap Semantics',
+  },
+  {
     id: 'algorithm/engagement-bait',
     category: 'algorithm',
     defaultSeverity: 'warning',
@@ -1184,6 +1192,30 @@ export function evaluatePlatformRules(
       evidence: matchedGenericTags.join(' '),
       specRef: 'Platform Discovery Best Practices',
       penaltyPoints: 4,
+    });
+  }
+
+  const seenHashtags = new Set<string>();
+  const duplicateHashtags: string[] = [];
+  for (const hashtag of counts.hashtags) {
+    const normalized = hashtag.normalize('NFKC').toLowerCase();
+    if (seenHashtags.has(normalized) && !duplicateHashtags.includes(normalized)) {
+      duplicateHashtags.push(normalized);
+    }
+    seenHashtags.add(normalized);
+  }
+  if (duplicateHashtags.length > 0) {
+    diagnostics.push({
+      ruleId: 'algorithm/duplicate-hashtags',
+      platform,
+      category: 'algorithm',
+      severity: 'warning',
+      message: `Duplicate hashtag(s) detected after case folding: ${duplicateHashtags.join(', ')}.`,
+      fixHint: 'Keep one instance of each hashtag so every limited tag slot carries a distinct topic.',
+      autoFixable: false,
+      evidence: counts.hashtags.join(' '),
+      specRef: 'Platform Hashtag Cap Semantics',
+      penaltyPoints: 6,
     });
   }
 
