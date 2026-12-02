@@ -943,15 +943,40 @@ function handleTriageCommand(args: string[]): number {
   }
 
   const raw: unknown = JSON.parse(fs.readFileSync(resolved, 'utf8'));
-  const comments: CommentItem[] = Array.isArray(raw)
-    ? (raw as CommentItem[])
+  const rawComments: unknown[] = Array.isArray(raw)
+    ? raw
     : isRecord(raw) && Array.isArray(raw.comments)
-      ? (raw.comments as CommentItem[])
+      ? raw.comments
       : (() => {
           throw new Error(
             `Expected a JSON array of comments or { "comments": [...] } in ${filePath}`
           );
         })();
+
+  if (rawComments.length === 0) {
+    throw new Error(`No comments found in ${filePath}`);
+  }
+
+  const comments: CommentItem[] = rawComments.map((value, index) => {
+    if (
+      !isRecord(value) ||
+      typeof value.id !== 'string' ||
+      value.id.trim().length === 0 ||
+      typeof value.author !== 'string' ||
+      value.author.trim().length === 0 ||
+      typeof value.platform !== 'string' ||
+      !isPlatformId(value.platform) ||
+      typeof value.text !== 'string' ||
+      value.text.trim().length === 0 ||
+      (value.timestamp !== undefined && typeof value.timestamp !== 'string') ||
+      (value.postId !== undefined && typeof value.postId !== 'string')
+    ) {
+      throw new Error(
+        `Invalid comment at index ${index} in ${filePath}; expected non-empty id, author, platform, and text fields.`
+      );
+    }
+    return value as unknown as CommentItem;
+  });
 
   const triaged = triageComments(comments);
 

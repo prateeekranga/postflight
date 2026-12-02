@@ -48,6 +48,27 @@ describe('@postflight/cli — Integration Tests', () => {
     assert.ok(parsed.totalErrors > 0);
   });
 
+  it('rejects empty and malformed triage input without a stack trace', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'postflight-triage-input-'));
+    try {
+      const emptyPath = path.join(tmpDir, 'empty.json');
+      fs.writeFileSync(emptyPath, '[]\n', 'utf8');
+      const empty = runCliProc(['triage', emptyPath, '--format', 'json']);
+      assert.equal(empty.code, 1);
+      assert.match(empty.stderr, /Error: No comments found/);
+      assert.doesNotMatch(empty.stderr, /\n\s+at\s/);
+
+      const malformedPath = path.join(tmpDir, 'malformed.json');
+      fs.writeFileSync(malformedPath, '[{"id":"missing-required-fields"}]\n', 'utf8');
+      const malformed = runCliProc(['triage', malformedPath, '--format', 'json']);
+      assert.equal(malformed.code, 1);
+      assert.match(malformed.stderr, /Error: Invalid comment at index 0/);
+      assert.doesNotMatch(malformed.stderr, /\n\s+at\s/);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
   it('compiles canonical post, audits safezone/utm/triage/ffmpeg/tokens/contrast, and verifies killswitch chain', () => {
     const comp = runCliProc(['compile', 'examples/campaigns/canonical-thread-source.md', '--format', 'json']);
     assert.equal(comp.code, 0);
