@@ -137,6 +137,24 @@ node packages/cli/dist/index.js check examples/campaigns/launch-announcement.md 
   --format sarif --out results.sarif
 ```
 
+### Reproduce a missing image description
+
+```bash
+node packages/cli/dist/index.js check examples/campaigns/image-alt-text-missing.md
+```
+
+This synthetic draft declares an image in its `media` front matter without
+including an image file. The check exits with code 1 and reports
+`accessibility/missing-alt-text`. To try the passing case, add an `altText`
+field to the same media item at the same indentation as `width`:
+
+```yaml
+    altText: "Volunteer shifts: Saturday watering and Sunday seed sorting."
+```
+
+For a real draft, write a description that matches the actual image. The
+check reads the metadata and does not inspect image pixels.
+
 ### Compile one canonical post into platform-native artifacts
 
 ```bash
