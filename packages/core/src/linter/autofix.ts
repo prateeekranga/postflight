@@ -1,4 +1,9 @@
-import type { AutoFixResult, DisclosureJurisdiction, PlatformId } from '../types.js';
+import type {
+  AutoFixResult,
+  DisclosureJurisdiction,
+  MediaAttachment,
+  PlatformId,
+} from '../types.js';
 import { getPlatformSpec } from '../specs/registry.js';
 import { findHashtagMatches, findUrlMatches } from '../counters/index.js';
 import { simulatePlatformFold } from '../fold/simulator.js';
@@ -842,6 +847,38 @@ export interface AutoFixOptions {
   isSponsored?: boolean;
   disclosureJurisdiction?: DisclosureJurisdiction;
   utmCampaign?: string;
+}
+
+export interface MediaAutoFixResult {
+  originalMedia: MediaAttachment[];
+  fixedMedia: MediaAttachment[];
+  changed: boolean;
+  appliedFixes: string[];
+}
+
+const REDUNDANT_ALT_PREFIX_PATTERN =
+  /^(image|picture|photo|graphic|screenshot)\s+of\b\s*/i;
+
+export function autoFixMediaAttachments(media: MediaAttachment[]): MediaAutoFixResult {
+  const fixedMedia = media.map((item) => ({ ...item }));
+  const appliedFixes: string[] = [];
+
+  for (const item of fixedMedia) {
+    if (item.type !== 'image' && item.type !== 'pdf') continue;
+    if (!item.altText || !REDUNDANT_ALT_PREFIX_PATTERN.test(item.altText)) continue;
+
+    const fixedAlt = item.altText.replace(REDUNDANT_ALT_PREFIX_PATTERN, '');
+    if (fixedAlt.length === 0) continue;
+    item.altText = fixedAlt;
+    appliedFixes.push('Removed redundant media-role prefix from alt text');
+  }
+
+  return {
+    originalMedia: media,
+    fixedMedia,
+    changed: appliedFixes.length > 0,
+    appliedFixes,
+  };
 }
 
 export function autoFixDraftText(

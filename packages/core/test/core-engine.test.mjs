@@ -10,6 +10,7 @@ import {
   stripInvisibleZeroWidthChars,
   toPascalCaseHashtag,
   autoFixDraftText,
+  autoFixMediaAttachments,
   lintForPlatform,
   runPreFlight,
   formatReportAsSarif,
@@ -153,6 +154,32 @@ describe('@postflight/core — Fold Simulator & Linter Rules', () => {
     const sarif = formatReportAsSarif(report, 'examples/campaigns/test.md');
     assert.equal(sarif.version, '2.1.0');
     assert.ok(Array.isArray(sarif.runs) && sarif.runs.length === 1);
+  });
+});
+
+describe('@postflight/core — Structured Auto-Fixes', () => {
+  it('strips only redundant media-role prefixes from alt text', () => {
+    const dirty = [
+      { type: 'image', altText: 'Screenshot of deployment metrics by region' },
+      { type: 'pdf', altText: 'Photo of quarterly results table' },
+      { type: 'video', altText: 'Image of a speaker presenting' },
+      { type: 'image', altText: 'Deployment metrics by region' },
+    ];
+    const result = autoFixMediaAttachments(dirty);
+
+    assert.equal(result.changed, true);
+    assert.equal(result.fixedMedia[0].altText, 'deployment metrics by region');
+    assert.equal(result.fixedMedia[1].altText, 'quarterly results table');
+    assert.equal(result.fixedMedia[2].altText, 'Image of a speaker presenting');
+    assert.equal(result.fixedMedia[3].altText, 'Deployment metrics by region');
+    assert.equal(dirty[0].altText, 'Screenshot of deployment metrics by region');
+  });
+
+  it('leaves clean alt text untouched', () => {
+    const clean = [{ type: 'image', altText: 'Deployment metrics by region' }];
+    const result = autoFixMediaAttachments(clean);
+    assert.equal(result.changed, false);
+    assert.deepEqual(result.fixedMedia, clean);
   });
 });
 
