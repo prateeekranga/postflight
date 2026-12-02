@@ -250,24 +250,31 @@ export function SafeZoneXRay({ onAnnounce }: SafeZoneXRayProps) {
 
   function handleBoxKeyDown(e: React.KeyboardEvent<HTMLDivElement>, box: BoundingBox) {
     const step = e.shiftKey ? 40 : nudgeStep;
+    let nextX = box.x;
+    let nextY = box.y;
     switch (e.key) {
       case 'ArrowUp':
         e.preventDefault();
-        updateBox(box.id, { y: box.y - step });
+        nextY = clamp(box.y - step, 0, preset.canvas.height - box.height);
         break;
       case 'ArrowDown':
         e.preventDefault();
-        updateBox(box.id, { y: box.y + step });
+        nextY = clamp(box.y + step, 0, preset.canvas.height - box.height);
         break;
       case 'ArrowLeft':
         e.preventDefault();
-        updateBox(box.id, { x: box.x - step });
+        nextX = clamp(box.x - step, 0, preset.canvas.width - box.width);
         break;
       case 'ArrowRight':
         e.preventDefault();
-        updateBox(box.id, { x: box.x + step });
+        nextX = clamp(box.x + step, 0, preset.canvas.width - box.width);
         break;
+      default:
+        return;
     }
+
+    updateBox(box.id, { x: nextX, y: nextY });
+    onAnnounce(`${box.label} moved to x ${nextX}, y ${nextY} pixels.`);
   }
 
   const pctX = (px: number) => `${(px / preset.canvas.width) * 100}%`;
