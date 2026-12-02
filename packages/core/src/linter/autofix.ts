@@ -876,7 +876,30 @@ export function autoFixDraftText(
     );
   }
 
-  // 2. Convert multi-word all-lowercase, ALL-CAPS, or underscore hashtags to PascalCase
+  // 2. Convert only the exact 3+ word ALL-CAPS runs flagged by the linter.
+  // Single acronyms and mixed-case copy are deliberately left untouched.
+  let shoutingRunCount = 0;
+  fixedText = fixedText.replace(
+    /\b[A-Z]{4,}(?:\s+[A-Z]{4,}){2,}\b/g,
+    (run) => {
+      shoutingRunCount++;
+      return run
+        .split(/\s+/)
+        .map((word, index) =>
+          index === 0
+            ? `${word.charAt(0)}${word.slice(1).toLowerCase()}`
+            : word.toLowerCase(),
+        )
+        .join(' ');
+    },
+  );
+  if (shoutingRunCount > 0) {
+    appliedFixes.push(
+      `Converted ${shoutingRunCount} sustained ALL-CAPS run(s) to sentence case`,
+    );
+  }
+
+  // 3. Convert multi-word all-lowercase, ALL-CAPS, or underscore hashtags to PascalCase
   const urlSpansForTags = findUrlMatches(fixedText);
   const hashtagMatches = findHashtagMatches(fixedText, urlSpansForTags);
   let convertedTags = 0;
@@ -915,7 +938,7 @@ export function autoFixDraftText(
     appliedFixes.push(`Converted ${convertedTags} hashtag(s) to accessible PascalCase`);
   }
 
-  // 3. Strip platform-forbidden characters (e.g. '<' and '>' on YouTube Shorts)
+  // 4. Strip platform-forbidden characters (e.g. '<' and '>' on YouTube Shorts)
   if (spec.counting.forbiddenChars.length > 0) {
     let strippedChars = 0;
     let nextText = '';

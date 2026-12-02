@@ -145,6 +145,18 @@ describe('@postflight/core — Fold Simulator & Linter Rules', () => {
     assert.equal(fixed2.changed, false, 'Auto-fix should be idempotent');
   });
 
+  it('auto-fixes sustained ALL-CAPS runs without changing ordinary acronyms', () => {
+    const shouting = 'THIS LAUNCH CHANGES EVERYTHING today. NASA remains NASA.';
+    const fixed = autoFixDraftText(shouting, 'linkedin');
+    assert.equal(fixed.fixedText, 'This launch changes everything today. NASA remains NASA.');
+    assert.ok(fixed.appliedFixes.some((fix) => fix.includes('ALL-CAPS')));
+
+    const ordinary = 'NASA ships stable APIs today.';
+    const untouched = autoFixDraftText(ordinary, 'linkedin');
+    assert.equal(untouched.fixedText, ordinary);
+    assert.equal(untouched.changed, false);
+  });
+
   it('generates valid SARIF 2.1.0 output', () => {
     const report = runPreFlight({ text: 'Check https://example.com #a #b #c #d #e #f', isSponsored: true }, [
       'instagram-feed',

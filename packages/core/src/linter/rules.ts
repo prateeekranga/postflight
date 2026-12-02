@@ -1469,7 +1469,7 @@ export function evaluatePlatformRules(
       severity: 'info',
       message: `Consecutive ALL-CAPS sequence detected ("${shoutingMatches[0]}"), which screen readers may spell letter-by-letter.`,
       fixHint: 'Use sentence case with concise phrasing instead of sustained ALL-CAPS runs.',
-      autoFixable: false,
+      autoFixable: true,
       evidence: shoutingMatches.slice(0, 2).join(' | '),
       specRef: 'WCAG 2.2 Screen Reader Readability',
       penaltyPoints: 4,
