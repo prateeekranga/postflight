@@ -48,6 +48,40 @@ describe('@postflight/cli — Integration Tests', () => {
     assert.ok(parsed.totalErrors > 0);
   });
 
+  it('round-trips compiled platform output through check without errors', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'postflight-roundtrip-'));
+    try {
+      const compiled = runCliProc([
+        'compile',
+        'examples/campaigns/canonical-thread-source.md',
+        '--targets',
+        'linkedin,instagram-feed',
+        '--out',
+        tmpDir,
+        '--format',
+        'json',
+      ]);
+      assert.equal(compiled.code, 0, `Compile failed: ${compiled.stderr}`);
+
+      for (const platform of ['linkedin', 'instagram-feed']) {
+        const checked = runCliProc([
+          'check',
+          path.join(tmpDir, `${platform}.txt`),
+          '--targets',
+          platform,
+          '--format',
+          'json',
+        ]);
+        assert.equal(checked.code, 0, `${platform} output failed check: ${checked.stderr}`);
+        const report = JSON.parse(checked.stdout);
+        assert.equal(report.passed, true);
+        assert.equal(report.totalErrors, 0);
+      }
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
   it('compiles canonical post, audits safezone/utm/triage/ffmpeg/tokens/contrast, and verifies killswitch chain', () => {
     const comp = runCliProc(['compile', 'examples/campaigns/canonical-thread-source.md', '--format', 'json']);
     assert.equal(comp.code, 0);
