@@ -48,6 +48,23 @@ describe('@postflight/cli — Integration Tests', () => {
     assert.ok(parsed.totalErrors > 0);
   });
 
+  it('keeps the link-integrity failure example wired to its diagnostics', () => {
+    const result = runCliProc([
+      'check',
+      'examples/campaigns/link-integrity-broken.md',
+      '--format',
+      'json',
+    ]);
+    assert.equal(result.code, 1);
+    const report = JSON.parse(result.stdout);
+    const ruleIds = new Set(
+      report.platforms.flatMap((platform) => platform.diagnostics.map((diag) => diag.ruleId)),
+    );
+    assert.ok(ruleIds.has('algorithm/public-url-shortener-risk'));
+    assert.ok(ruleIds.has('attribution/utm-hygiene'));
+    assert.ok(ruleIds.has('governance/unresolved-template-placeholders'));
+  });
+
   it('compiles canonical post, audits safezone/utm/triage/ffmpeg/tokens/contrast, and verifies killswitch chain', () => {
     const comp = runCliProc(['compile', 'examples/campaigns/canonical-thread-source.md', '--format', 'json']);
     assert.equal(comp.code, 0);
