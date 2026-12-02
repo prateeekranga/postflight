@@ -192,6 +192,42 @@ function formatDiagnosticPretty(diag: LintDiagnostic, c: AnsiPalette): string {
   return lines.join('\n');
 }
 
+interface GroupedDiagnostic {
+  diagnostic: LintDiagnostic;
+  platforms: Array<{ id: string; name: string }>;
+}
+
+function groupDiagnostics(report: PreFlightReport): GroupedDiagnostic[] {
+  const groups = new Map<string, GroupedDiagnostic>();
+
+  for (const platform of report.platforms) {
+    for (const diagnostic of platform.diagnostics) {
+      const key = JSON.stringify([
+        diagnostic.ruleId,
+        diagnostic.category,
+        diagnostic.severity,
+        diagnostic.message,
+        diagnostic.evidence ?? '',
+        diagnostic.fixHint,
+        diagnostic.specRef ?? '',
+        diagnostic.penaltyPoints,
+        diagnostic.autoFixable,
+      ]);
+      const existing = groups.get(key);
+      if (existing) {
+        existing.platforms.push({ id: platform.platform, name: platform.platformName });
+      } else {
+        groups.set(key, {
+          diagnostic,
+          platforms: [{ id: platform.platform, name: platform.platformName }],
+        });
+      }
+    }
+  }
+
+  return Array.from(groups.values());
+}
+
 function formatPlatformPretty(p: PlatformLintReport, c: AnsiPalette): string {
   const lines: string[] = [];
   const statusBadge = p.passed ? c.bgGreen(' PASS ') : c.bgRed(' FAIL ');
@@ -242,9 +278,9 @@ function formatPlatformPretty(p: PlatformLintReport, c: AnsiPalette): string {
   if (p.diagnostics.length === 0) {
     lines.push(`    ${c.green('✓ All pre-flight checks cleared on this platform.')}`);
   } else {
-    for (const diag of p.diagnostics) {
-      lines.push(formatDiagnosticPretty(diag, c));
-    }
+    lines.push(
+      `    ${c.dim(`↳ ${p.diagnostics.length} diagnostic${p.diagnostics.length === 1 ? '' : 's'}; details grouped below.`)}`
+    );
   }
 
   return lines.join('\n');
@@ -280,6 +316,20 @@ export function formatPreFlightPretty(
     lines.push(formatPlatformPretty(platform, c));
     if (i < report.platforms.length - 1) {
       lines.push('');
+    }
+  }
+
+  const groupedDiagnostics = groupDiagnostics(report);
+  if (groupedDiagnostics.length > 0) {
+    lines.push('');
+    lines.push(divider);
+    lines.push(c.bold(c.cyan(`GROUPED DIAGNOSTICS (${groupedDiagnostics.length} unique)`)));
+    for (const group of groupedDiagnostics) {
+      lines.push(formatDiagnosticPretty(group.diagnostic, c));
+      const platformList = group.platforms
+        .map((platform) => `${platform.name} (${platform.id})`)
+        .join(', ');
+      lines.push(`          ${c.dim('Platforms:')} ${c.gray(platformList)}`);
     }
   }
 
@@ -355,20 +405,20 @@ export function formatPreFlightMarkdown(
     );
     lines.push('');
 
-    for (const p of platformsWithDiagnostics) {
-      lines.push(`### ${p.platformName} (\`${p.platform}\`) — ${p.score}/100 (${p.grade})`);
-      lines.push('');
-      lines.push('| Severity | Rule | Category | Message | Fix Hint |');
-      lines.push('| --- | --- | --- | --- | --- |');
-      for (const d of p.diagnostics) {
-        const evidenceNote = d.evidence ? ` *(Evidence: \`${d.evidence}\`)*` : '';
-        lines.push(
-          `| ${severityEmoji(d.severity)} | \`${escapeMdCell(d.ruleId)}\` | \`${d.category}\` | ` +
-            `${escapeMdCell(d.message + evidenceNote)} | ${escapeMdCell(d.fixHint)} |`
-        );
-      }
-      lines.push('');
+    lines.push('| Platforms | Severity | Rule | Category | Message | Fix Hint |');
+    lines.push('| --- | --- | --- | --- | --- | --- |');
+    for (const group of groupDiagnostics(report)) {
+      const d = group.diagnostic;
+      const evidenceNote = d.evidence ? ` *(Evidence: \`${d.evidence}\`)*` : '';
+      const platformList = group.platforms
+        .map((platform) => `${platform.name} (\`${platform.id}\`)`)
+        .join(', ');
+      lines.push(
+        `| ${escapeMdCell(platformList)} | ${severityEmoji(d.severity)} | \`${escapeMdCell(d.ruleId)}\` | ` +
+          `\`${d.category}\` | ${escapeMdCell(d.message + evidenceNote)} | ${escapeMdCell(d.fixHint)} |`
+      );
     }
+    lines.push('');
 
     lines.push('</details>');
   }
