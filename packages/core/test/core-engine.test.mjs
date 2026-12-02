@@ -10,6 +10,7 @@ import {
   stripInvisibleZeroWidthChars,
   toPascalCaseHashtag,
   autoFixDraftText,
+  autoFixOpenGraphMeta,
   lintForPlatform,
   runPreFlight,
   formatReportAsSarif,
@@ -153,6 +154,30 @@ describe('@postflight/core — Fold Simulator & Linter Rules', () => {
     const sarif = formatReportAsSarif(report, 'examples/campaigns/test.md');
     assert.equal(sarif.version, '2.1.0');
     assert.ok(Array.isArray(sarif.runs) && sarif.runs.length === 1);
+  });
+});
+
+describe('@postflight/core — Structured Auto-Fixes', () => {
+  it('truncates oversized Open Graph text at word boundaries', () => {
+    const dirty = {
+      title: 'A practical release readiness guide for distributed product engineering teams everywhere',
+      description: 'A detailed release readiness guide for distributed engineering teams that covers ownership, rollback planning, observability, incident response, staged delivery, dependency checks, and the final checks required before a production launch reaches customers.',
+    };
+    const result = autoFixOpenGraphMeta(dirty);
+
+    assert.equal(result.changed, true);
+    assert.ok(result.fixedOpenGraph.title.length <= 70);
+    assert.ok(result.fixedOpenGraph.description.length <= 200);
+    assert.ok(!result.fixedOpenGraph.title.endsWith('engin'));
+    assert.ok(!result.fixedOpenGraph.description.endsWith('prod'));
+    assert.equal(dirty.title, 'A practical release readiness guide for distributed product engineering teams everywhere');
+  });
+
+  it('leaves Open Graph text inside the limits untouched', () => {
+    const clean = { title: 'Release readiness guide', description: 'Ship with confidence.' };
+    const result = autoFixOpenGraphMeta(clean);
+    assert.equal(result.changed, false);
+    assert.deepEqual(result.fixedOpenGraph, clean);
   });
 });
 

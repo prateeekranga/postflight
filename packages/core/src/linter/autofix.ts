@@ -1,4 +1,9 @@
-import type { AutoFixResult, DisclosureJurisdiction, PlatformId } from '../types.js';
+import type {
+  AutoFixResult,
+  DisclosureJurisdiction,
+  OpenGraphMeta,
+  PlatformId,
+} from '../types.js';
 import { getPlatformSpec } from '../specs/registry.js';
 import { findHashtagMatches, findUrlMatches } from '../counters/index.js';
 import { simulatePlatformFold } from '../fold/simulator.js';
@@ -842,6 +847,44 @@ export interface AutoFixOptions {
   isSponsored?: boolean;
   disclosureJurisdiction?: DisclosureJurisdiction;
   utmCampaign?: string;
+}
+
+export interface OpenGraphAutoFixResult {
+  originalOpenGraph: OpenGraphMeta;
+  fixedOpenGraph: OpenGraphMeta;
+  changed: boolean;
+  appliedFixes: string[];
+}
+
+function truncateAtWordBoundary(value: string, maxChars: number): string {
+  const trimmed = value.trim();
+  if (trimmed.length <= maxChars) return value;
+
+  const candidate = trimmed.slice(0, maxChars + 1);
+  const boundary = Math.max(candidate.lastIndexOf(' '), candidate.lastIndexOf('\n'));
+  return boundary > 0 ? candidate.slice(0, boundary).trimEnd() : trimmed.slice(0, maxChars);
+}
+
+export function autoFixOpenGraphMeta(openGraph: OpenGraphMeta): OpenGraphAutoFixResult {
+  const fixedOpenGraph = { ...openGraph };
+  const appliedFixes: string[] = [];
+
+  if (openGraph.title && openGraph.title.trim().length > 70) {
+    fixedOpenGraph.title = truncateAtWordBoundary(openGraph.title, 70);
+    appliedFixes.push('Truncated og:title at a word boundary to fit 70 characters');
+  }
+
+  if (openGraph.description && openGraph.description.trim().length > 200) {
+    fixedOpenGraph.description = truncateAtWordBoundary(openGraph.description, 200);
+    appliedFixes.push('Truncated og:description at a word boundary to fit 200 characters');
+  }
+
+  return {
+    originalOpenGraph: openGraph,
+    fixedOpenGraph,
+    changed: appliedFixes.length > 0,
+    appliedFixes,
+  };
 }
 
 export function autoFixDraftText(

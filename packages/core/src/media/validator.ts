@@ -649,7 +649,7 @@ export function validateOpenGraph(
       severity: 'warning',
       message: `og:title is ${title.length} chars; X link cards truncate titles beyond 70 characters.`,
       fixHint: 'Tighten og:title to <= 70 characters so the core takeaway stays visible.',
-      autoFixable: false,
+      autoFixable: true,
       evidence: `${title.length} / 70 chars`,
       penaltyPoints: 5,
     });
@@ -674,7 +674,7 @@ export function validateOpenGraph(
       severity: 'warning',
       message: `og:description is ${description.length} chars; X truncates card descriptions beyond 200 characters.`,
       fixHint: 'Trim og:description to <= 200 characters.',
-      autoFixable: false,
+      autoFixable: true,
       evidence: `${description.length} / 200 chars`,
       penaltyPoints: 4,
     });
