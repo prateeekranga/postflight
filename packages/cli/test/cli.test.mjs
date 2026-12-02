@@ -48,6 +48,29 @@ describe('@postflight/cli — Integration Tests', () => {
     assert.ok(parsed.totalErrors > 0);
   });
 
+  it('uses --strict as a reliable CI gate for error-severity diagnostics', () => {
+    const clean = runCliProc([
+      'check',
+      'examples/campaigns/launch-announcement.md',
+      '--strict',
+      '--format',
+      'json',
+    ]);
+    assert.equal(clean.code, 0, `Expected clean strict check to pass: ${clean.stderr}`);
+
+    const broken = runCliProc([
+      'check',
+      'examples/campaigns/sponsored-promo-broken.md',
+      '--strict',
+      '--format',
+      'json',
+    ]);
+    assert.equal(broken.code, 1);
+    const report = JSON.parse(broken.stdout);
+    assert.ok(report.totalErrors > 0, 'Expected at least one error-severity diagnostic');
+    assert.equal(report.passed, false);
+  });
+
   it('compiles canonical post, audits safezone/utm/triage/ffmpeg/tokens/contrast, and verifies killswitch chain', () => {
     const comp = runCliProc(['compile', 'examples/campaigns/canonical-thread-source.md', '--format', 'json']);
     assert.equal(comp.code, 0);
