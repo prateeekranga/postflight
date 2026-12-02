@@ -170,6 +170,7 @@ Zero telemetry. Uploaded preview frames never leave your browser's memory — sa
 | You want to… | Use | Start here |
 | :--- | :--- | :--- |
 | Block bad posts in CI | **CLI** → SARIF 2.1.0 | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
+| Gate campaigns in CircleCI | **CLI** → strict checks | [CircleCI recipe](docs/CIRCLECI_RECIPE.md) |
 | Give an AI agent deterministic eyes | **MCP server**, 9 governed read/lint tools | [docs/MCP_INTEGRATION.md](docs/MCP_INTEGRATION.md) |
 | See the fold and safe zones visually | **Web Studio** | `npm run studio` |
 | Embed the engine in your own app | **`@postflight/core`** SDK | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
