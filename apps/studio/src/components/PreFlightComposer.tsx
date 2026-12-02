@@ -854,41 +854,58 @@ function PlatformDiagnosticCard({
               </span>
             </div>
             <div className="fold-grid">
-              {([folds.mobile, folds.desktop] as const).map((surfaceFold) => (
-                <div key={surfaceFold.surface} className="fold-box">
-                  <div className="fold-box-header">
-                    <span>
-                      {surfaceFold.surface === 'mobile' ? 'Mobile' : 'Desktop'}
+              {([folds.mobile, folds.desktop] as const).map((surfaceFold) => {
+                const surfaceLabel = surfaceFold.surface === 'mobile' ? 'Mobile' : 'Desktop';
+                const headingId = `${panelId}-${surfaceFold.surface}-fold-heading`;
+                const summaryId = `${panelId}-${surfaceFold.surface}-fold-summary`;
+                return (
+                  <div
+                    key={surfaceFold.surface}
+                    className="fold-box"
+                    role="group"
+                    aria-labelledby={headingId}
+                    aria-describedby={summaryId}
+                  >
+                    <span id={summaryId} className="sr-only">
+                      {surfaceFold.truncated
+                        ? `${surfaceFold.visibleChars} characters are visible before ${surfaceFold.foldLabel}; the remaining content is hidden.`
+                        : `All ${surfaceFold.visibleChars} characters are visible without truncation.`}
+                      {surfaceFold.blankLinesConsumed > 0
+                        ? ` ${surfaceFold.blankLinesConsumed} blank ${surfaceFold.blankLinesConsumed === 1 ? 'line consumes' : 'lines consume'} space above the fold.`
+                        : ''}
                     </span>
-                    <span
-                      className={`badge ${
-                        surfaceFold.truncated ? 'badge--warning' : 'badge--cleared'
-                      }`}
-                    >
-                      {surfaceFold.truncated ? 'Cut off' : 'Fully visible'}
-                    </span>
-                  </div>
-                  <div className="fold-box-content">
-                    {surfaceFold.blankLinesConsumed > 0 && (
-                      <div style={{ marginBlockEnd: '6px' }}>
-                        <span className="badge badge--warning tabular">
-                          {surfaceFold.blankLinesConsumed} blank line
-                          {surfaceFold.blankLinesConsumed === 1 ? '' : 's'} used above fold
-                        </span>
-                      </div>
-                    )}
-                    <div>{surfaceFold.visibleText || '(empty draft)'}</div>
-                    {surfaceFold.truncated && (
-                      <>
-                        <div className="fold-cut-divider">
-                          <span>Hidden behind {surfaceFold.foldLabel}</span>
+                    <div className="fold-box-header">
+                      <span id={headingId}>{surfaceLabel}</span>
+                      <span
+                        className={`badge ${
+                          surfaceFold.truncated ? 'badge--warning' : 'badge--cleared'
+                        }`}
+                      >
+                        {surfaceFold.truncated ? 'Cut off' : 'Fully visible'}
+                      </span>
+                    </div>
+                    <div className="fold-box-content">
+                      {surfaceFold.blankLinesConsumed > 0 && (
+                        <div style={{ marginBlockEnd: '6px' }}>
+                          <span className="badge badge--warning tabular">
+                            {surfaceFold.blankLinesConsumed} blank line
+                            {surfaceFold.blankLinesConsumed === 1 ? '' : 's'} used above fold
+                          </span>
                         </div>
-                        <div className="fold-hidden-text">{surfaceFold.hiddenText}</div>
-                      </>
-                    )}
+                      )}
+                      <div>{surfaceFold.visibleText || '(empty draft)'}</div>
+                      {surfaceFold.truncated && (
+                        <>
+                          <div className="fold-cut-divider">
+                            <span>Hidden behind {surfaceFold.foldLabel}</span>
+                          </div>
+                          <div className="fold-hidden-text">{surfaceFold.hiddenText}</div>
+                        </>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
 
