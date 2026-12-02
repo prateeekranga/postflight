@@ -48,6 +48,23 @@ describe('@postflight/cli — Integration Tests', () => {
     assert.ok(parsed.totalErrors > 0);
   });
 
+  it('keeps the accessibility failure example wired to its diagnostics', () => {
+    const result = runCliProc([
+      'check',
+      'examples/campaigns/accessibility-broken.md',
+      '--format',
+      'json',
+    ]);
+    assert.equal(result.code, 0);
+    const report = JSON.parse(result.stdout);
+    const ruleIds = new Set(
+      report.platforms.flatMap((platform) => platform.diagnostics.map((diag) => diag.ruleId)),
+    );
+    assert.ok(ruleIds.has('accessibility/unicode-faux-bold'));
+    assert.ok(ruleIds.has('accessibility/all-caps-shouting'));
+    assert.ok(ruleIds.has('accessibility/numeric-only-hashtag'));
+  });
+
   it('compiles canonical post, audits safezone/utm/triage/ffmpeg/tokens/contrast, and verifies killswitch chain', () => {
     const comp = runCliProc(['compile', 'examples/campaigns/canonical-thread-source.md', '--format', 'json']);
     assert.equal(comp.code, 0);
