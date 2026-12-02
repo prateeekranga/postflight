@@ -48,6 +48,22 @@ describe('@postflight/cli — Integration Tests', () => {
     assert.ok(parsed.totalErrors > 0);
   });
 
+  it('keeps the fold and CTA failure example wired to its diagnostics', () => {
+    const result = runCliProc([
+      'check',
+      'examples/campaigns/fold-cta-broken.md',
+      '--format',
+      'json',
+    ]);
+    assert.equal(result.code, 0);
+    const report = JSON.parse(result.stdout);
+    const ruleIds = new Set(
+      report.platforms.flatMap((platform) => platform.diagnostics.map((diag) => diag.ruleId)),
+    );
+    assert.ok(ruleIds.has('fold/blank-line-starvation'));
+    assert.ok(ruleIds.has('fold/weak-hook-truncation'));
+  });
+
   it('compiles canonical post, audits safezone/utm/triage/ffmpeg/tokens/contrast, and verifies killswitch chain', () => {
     const comp = runCliProc(['compile', 'examples/campaigns/canonical-thread-source.md', '--format', 'json']);
     assert.equal(comp.code, 0);
